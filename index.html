@@ -236,6 +236,16 @@
       background-color: var(--uh-purple-hover);
     }
 
+    .none-used{margin:6px 0 16px}
+    .none-used-label{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #ccc;border-radius:6px;background:#f9f9f9;cursor:pointer;font-size:14px}
+    .none-used-label input{margin-top:3px}
+    .details-hint{font-size:13px;color:#555;margin:4px 0 12px}
+    .tool-entry{border:1px solid #ddd;border-radius:6px;padding:12px 14px 4px;margin-bottom:14px}
+    .tool-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .tool-entry-title{font-weight:bold;color:var(--uh-purple)}
+    .btn-remove{background:none;border:1px solid #c0392b;color:#c0392b;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer}
+    .btn-secondary{background:#fff;border:1.5px solid var(--uh-purple);color:var(--uh-purple);border-radius:4px;padding:8px 14px;font-size:14px;font-weight:bold;cursor:pointer;margin-bottom:10px}
+    .tool-entry:only-of-type .btn-remove{display:none}
     .hidden {
       display: none;
     }
@@ -252,9 +262,13 @@
         width: 100%;
         max-width: 100%;
       }
-      .actions {
-        display: none;
+      .actions, .btn-secondary, .btn-remove, .details-hint {
+        display: none !important;
       }
+      .none-used-label{border:none;background:none;padding:2px 0}
+      .none-used-label input:not(:checked), .none-used-label input:not(:checked) + span{display:none}
+      .tool-entry{break-inside:avoid}
+      textarea{resize:none;overflow:hidden}
       .uh-header {
         background-color: var(--uh-purple) !important;
         -webkit-print-color-adjust: exact;
@@ -325,16 +339,16 @@
 
     <!-- Category Selection -->
     <div class="section-title">Use of Generative AI – Declaration</div>
-    <p style="font-size: 14px;">Please refer to the assignment brief to identify the permitted use of AI for this assessment. Select ONE category that applies:</p>
+    <p style="font-size: 14px;">Please refer to the assessment brief to identify the permitted use of AI for this assessment. Select ONE category that applies:</p>
 
     <div class="radio-group">
       <label class="radio-option">
         <input type="radio" name="aiCategory" value="cat1" onclick="handleCategoryChange()">
-        <span><strong>Category 1 – Authorised use of AI:</strong> You are permitted to use generative AI tools for content creation and proofreading.</span>
+        <span><strong>Category 1 – Authorised use of AI:</strong> You are permitted to use generative AI tools for content creation and proofreading. You must check the assessment brief to see which sections or subsections you can use AI for.</span>
       </label>
       <label class="radio-option">
         <input type="radio" name="aiCategory" value="cat2" onclick="handleCategoryChange()">
-        <span><strong>Category 2 – AI not permitted for content creation, permitted for proofreading:</strong> You are permitted to use generative AI tools or proofreading services for language refinement only.</span>
+        <span><strong>Category 2 – AI not permitted for content creation, permitted for proofreading:</strong> AI is not permitted for content creation but is permitted for proofreading. You are permitted to use generative AI tools or proofreading services for language refinement only.</span>
       </label>
       <label class="radio-option">
         <input type="radio" name="aiCategory" value="cat3" onclick="handleCategoryChange()">
@@ -354,7 +368,7 @@
 
     <!-- Dynamic Warning for Category 1 -->
     <div id="cat1Warning" class="info-box info-warning hidden">
-      ⚠ <strong>Notice:</strong> It is your responsibility to check the assignment brief and follow the instructions on which sections AI is authorised.
+      ⚠ <strong>Notice:</strong> It is your responsibility to check the assessment brief and follow the instructions on which sections AI is authorised.
     </div>
 
     <!-- Light Yellow Summary Text Box (Only visible for Cat 1 and Cat 2) -->
@@ -367,64 +381,77 @@
       <div class="guideline-box guideline-may">
         <strong>✅ Proofreading MAY:</strong>
         <ul>
-          <li>Identify spelling and grammar errors</li>
-          <li>Flag unclear sentences</li>
-          <li>Suggest tone or flow improvements</li>
-          <li>Highlight punctuation issues</li>
+          <li>Identify spelling, grammar, punctuation and formatting errors</li>
+          <li>Flag unclear sentences, repeated phrases or missing words</li>
+          <li>Spot mislabelled diagrams or figures</li>
         </ul>
       </div>
       <div class="guideline-box guideline-mustnot">
         <strong>❌ Proofreading MUST NOT:</strong>
         <ul>
-          <li>Rewrite passages or directly modify work</li>
-          <li>Change content beyond spelling/grammar mechanics</li>
-          <li>Re-arrange structural layout or arguments</li>
-          <li>Add entirely new material or references</li>
+          <li>Rewrite passages or directly modify your work</li>
+          <li>Reorder or reformat your work or arguments</li>
+          <li>Add new material</li>
+          <li>Change your references</li>
         </ul>
       </div>
+    </div>
+
+    <!-- "Nothing used" option (Categories 1 & 2) -->
+    <div id="noneUsedBox" class="none-used hidden">
+      <label class="none-used-label">
+        <input type="checkbox" id="noneUsed" onchange="toggleNoneUsed()">
+        <span>I did not use any generative AI tools or proofreading services (human or software) for this assessment.</span>
+      </label>
     </div>
 
     <!-- Dynamic Details Section (Categories 1 & 2) -->
     <div id="detailsSection" class="hidden">
       <div class="section-title">AI / Proofreading Tool Details</div>
+      <p class="details-hint">Complete one entry for each tool or service you used. Use <strong>+ Add another tool or service</strong> if you used more than one.</p>
+      <div id="toolEntries"></div>
+      <button type="button" class="btn-secondary" id="addToolBtn" onclick="addToolEntry()">+ Add another tool or service</button>
+    </div>
 
-      <div class="form-grid">
-        <div class="form-group full-width">
-          <label for="serviceType">Type of Service Used *</label>
-          <select id="serviceType">
-            <option value="">-- Select Type --</option>
-            <option value="GenAI">GenAI (ChatGPT, CoPilot, Claude etc.)</option>
-            <option value="Human Proofreader">Human Proofreader</option>
-            <option value="Other Proofreading Software">Other proofreading software (Grammarly/Word)</option>
-          </select>
+    <template id="toolTemplate">
+      <div class="tool-entry">
+        <div class="tool-entry-head">
+          <span class="tool-entry-title">Tool or service 1</span>
+          <button type="button" class="btn-remove" onclick="removeToolEntry(this)">Remove</button>
         </div>
-
-        <div class="form-group full-width">
-          <label for="toolName">Name of Tool or Service Used *</label>
-          <input type="text" id="toolName" placeholder="e.g. ChatGPT-4o, Grammarly Premium">
-        </div>
-
-        <div class="form-group full-width">
-          <label for="sectionsUsed">Section / Pages Where Used *</label>
-          <input type="text" id="sectionsUsed" placeholder="e.g. Introduction, Section 2.1, Pages 3-5">
-        </div>
-
-        <div class="form-group full-width">
-          <label for="promptsGiven">Prompt / Instructions Given *</label>
-          <textarea id="promptsGiven" rows="3" placeholder="Enter exact prompts or instructions provided to the tool/service"></textarea>
-        </div>
-
-        <div class="form-group full-width">
-          <label for="suggestionsGiven">Suggestions Given by Service *</label>
-          <textarea id="suggestionsGiven" rows="3" placeholder="Summarize the feedback or output received"></textarea>
-        </div>
-
-        <div class="form-group full-width">
-          <label for="actualChanges">Actual Changes Done *</label>
-          <textarea id="actualChanges" rows="3" placeholder="Describe how you incorporated the suggestions into your final submission"></textarea>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Type of Service Used *</label>
+            <select class="f-serviceType">
+              <option value="">-- Select Type --</option>
+              <option value="GenAI">GenAI (ChatGPT, Copilot, Claude etc.)</option>
+              <option value="Human Proofreader">Human Proofreader</option>
+              <option value="Other Proofreading Software">Other proofreading software (Grammarly/Word)</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Name of Tool or Service Used *</label>
+            <input type="text" class="f-toolName" placeholder="e.g. Microsoft Copilot (UH account), Grammarly Premium">
+          </div>
+          <div class="form-group full-width">
+            <label>Section / Pages Where Used *</label>
+            <input type="text" class="f-sectionsUsed" placeholder="e.g. Introduction, Section 2.1, Pages 3-5">
+          </div>
+          <div class="form-group full-width">
+            <label>Prompt / Instructions Given *</label>
+            <textarea class="f-promptsGiven" rows="3" placeholder="Enter exact prompts or instructions provided to the tool/service"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Suggestions Given by Service *</label>
+            <textarea class="f-suggestionsGiven" rows="3" placeholder="Summarise the feedback or output received"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Actual Changes Done *</label>
+            <textarea class="f-actualChanges" rows="3" placeholder="Describe the changes you made yourself, and any suggestions you did not use"></textarea>
+          </div>
         </div>
       </div>
-    </div>
+    </template>
 
     <!-- Student Declaration -->
     <div class="section-title">Student Declaration</div>
@@ -465,27 +492,43 @@
 
   function handleCategoryChange() {
     const selectedCategory = document.querySelector('input[name="aiCategory"]:checked').value;
-    const cat1Warning = document.getElementById('cat1Warning');
-    const summaryYellowBox = document.getElementById('summaryYellowBox');
-    const proofreadingGuidelines = document.getElementById('proofreadingGuidelines');
-    const detailsSection = document.getElementById('detailsSection');
+    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+    const usesTools = selectedCategory === 'cat1' || selectedCategory === 'cat2';
+    show('cat1Warning', selectedCategory === 'cat1');
+    show('summaryYellowBox', usesTools);
+    show('proofreadingGuidelines', usesTools);
+    show('noneUsedBox', usesTools);
+    if (!usesTools) document.getElementById('noneUsed').checked = false;
+    show('detailsSection', usesTools && !document.getElementById('noneUsed').checked);
+    if (usesTools && !document.querySelector('#toolEntries .tool-entry')) addToolEntry();
+  }
 
-    if (selectedCategory === 'cat1') {
-      cat1Warning.classList.remove('hidden');
-      summaryYellowBox.classList.remove('hidden');
-      proofreadingGuidelines.classList.remove('hidden');
-      detailsSection.classList.remove('hidden');
-    } else if (selectedCategory === 'cat2') {
-      cat1Warning.classList.add('hidden');
-      summaryYellowBox.classList.remove('hidden');
-      proofreadingGuidelines.classList.remove('hidden');
-      detailsSection.classList.remove('hidden');
-    } else { // Category 3
-      cat1Warning.classList.add('hidden');
-      summaryYellowBox.classList.add('hidden');
-      proofreadingGuidelines.classList.add('hidden');
-      detailsSection.classList.add('hidden');
-    }
+  function toggleNoneUsed() {
+    const none = document.getElementById('noneUsed').checked;
+    document.getElementById('detailsSection').classList.toggle('hidden', none);
+  }
+
+  function renumberTools() {
+    document.querySelectorAll('#toolEntries .tool-entry').forEach((e, i) => {
+      e.querySelector('.tool-entry-title').textContent = 'Tool or service ' + (i + 1);
+    });
+  }
+
+  function addToolEntry() {
+    const tpl = document.getElementById('toolTemplate');
+    document.getElementById('toolEntries').appendChild(tpl.content.cloneNode(true));
+    renumberTools();
+  }
+
+  function removeToolEntry(btn) {
+    btn.closest('.tool-entry').remove();
+    if (!document.querySelector('#toolEntries .tool-entry')) addToolEntry();
+    renumberTools();
+  }
+
+  // Grow text boxes to fit their content so nothing is cut off in the PDF
+  function fitTextareas() {
+    document.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; });
   }
 
   function generatePDF() {
@@ -509,17 +552,16 @@
       return;
     }
 
-    if (categorySelected.value !== 'cat3') {
-      const serviceType = document.getElementById('serviceType').value;
-      const toolName = document.getElementById('toolName').value.trim();
-      const sectionsUsed = document.getElementById('sectionsUsed').value.trim();
-      const promptsGiven = document.getElementById('promptsGiven').value.trim();
-      const suggestionsGiven = document.getElementById('suggestionsGiven').value.trim();
-      const actualChanges = document.getElementById('actualChanges').value.trim();
-
-      if (!serviceType || !toolName || !sectionsUsed || !promptsGiven || !suggestionsGiven || !actualChanges) {
-        alert("Please complete all details regarding the AI/Proofreading tool used.");
-        return;
+    if (categorySelected.value !== 'cat3' && !document.getElementById('noneUsed').checked) {
+      const entries = document.querySelectorAll('#toolEntries .tool-entry');
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        const vals = ['.f-serviceType','.f-toolName','.f-sectionsUsed','.f-promptsGiven','.f-suggestionsGiven','.f-actualChanges']
+          .map(sel => e.querySelector(sel).value.trim());
+        if (vals.some(v => !v)) {
+          alert("Please complete all details for tool or service " + (i + 1) + ", or remove it. If you used no AI tools or proofreading services, tick the box above the tool details.");
+          return;
+        }
       }
     }
 
@@ -538,6 +580,7 @@
     document.title = `AIDeclaration${cleanStudentId}`;
 
     // Trigger Print / Save dialog
+    fitTextareas();
     window.print();
 
     // Restore original title
