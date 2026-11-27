@@ -236,9 +236,6 @@
       background-color: var(--uh-purple-hover);
     }
 
-    .none-used{margin:6px 0 16px}
-    .none-used-label{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #ccc;border-radius:6px;background:#f9f9f9;cursor:pointer;font-size:14px}
-    .none-used-label input{margin-top:3px}
     .details-hint{font-size:13px;color:#555;margin:4px 0 12px}
     .tool-entry{border:1px solid #ddd;border-radius:6px;padding:12px 14px 4px;margin-bottom:14px}
     .tool-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -246,6 +243,8 @@
     .btn-remove{background:none;border:1px solid #c0392b;color:#c0392b;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer}
     .btn-secondary{background:#fff;border:1.5px solid var(--uh-purple);color:var(--uh-purple);border-radius:4px;padding:8px 14px;font-size:14px;font-weight:bold;cursor:pointer;margin-bottom:10px}
     .tool-entry:only-of-type .btn-remove{display:none}
+    .none-note{font-size:13.5px;color:#555;margin:2px 0 10px}
+    @media print{.none-note{display:none}}
     .hidden {
       display: none;
     }
@@ -265,8 +264,6 @@
       .actions, .btn-secondary, .btn-remove, .details-hint {
         display: none !important;
       }
-      .none-used-label{border:none;background:none;padding:2px 0}
-      .none-used-label input:not(:checked), .none-used-label input:not(:checked) + span{display:none}
       .tool-entry{break-inside:avoid}
       textarea{resize:none;overflow:hidden}
       .uh-header {
@@ -356,6 +353,8 @@
       </label>
     </div>
 
+    <p class="none-note">If you did not use any generative AI tools or proofreading services, select <strong>Category 3</strong>.</p>
+
     <!-- Guidance Link -->
     <p class="guidance-link-text">
       For further guidance, visit: <a href="https://ask.herts.ac.uk/ai-tools" target="_blank" rel="noopener noreferrer">https://ask.herts.ac.uk/ai-tools</a>
@@ -395,14 +394,6 @@
           <li>Change your references</li>
         </ul>
       </div>
-    </div>
-
-    <!-- "Nothing used" option (Categories 1 & 2) -->
-    <div id="noneUsedBox" class="none-used hidden">
-      <label class="none-used-label">
-        <input type="checkbox" id="noneUsed" onchange="toggleNoneUsed()">
-        <span>I did not use any generative AI tools or proofreading services (human or software) for this assessment.</span>
-      </label>
     </div>
 
     <!-- Dynamic Details Section (Categories 1 & 2) -->
@@ -497,15 +488,8 @@
     show('cat1Warning', selectedCategory === 'cat1');
     show('summaryYellowBox', usesTools);
     show('proofreadingGuidelines', usesTools);
-    show('noneUsedBox', usesTools);
-    if (!usesTools) document.getElementById('noneUsed').checked = false;
-    show('detailsSection', usesTools && !document.getElementById('noneUsed').checked);
+    show('detailsSection', usesTools);
     if (usesTools && !document.querySelector('#toolEntries .tool-entry')) addToolEntry();
-  }
-
-  function toggleNoneUsed() {
-    const none = document.getElementById('noneUsed').checked;
-    document.getElementById('detailsSection').classList.toggle('hidden', none);
   }
 
   function renumberTools() {
@@ -552,14 +536,14 @@
       return;
     }
 
-    if (categorySelected.value !== 'cat3' && !document.getElementById('noneUsed').checked) {
+    if (categorySelected.value !== 'cat3') {
       const entries = document.querySelectorAll('#toolEntries .tool-entry');
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i];
         const vals = ['.f-serviceType','.f-toolName','.f-sectionsUsed','.f-promptsGiven','.f-suggestionsGiven','.f-actualChanges']
           .map(sel => e.querySelector(sel).value.trim());
         if (vals.some(v => !v)) {
-          alert("Please complete all details for tool or service " + (i + 1) + ", or remove it. If you used no AI tools or proofreading services, tick the box above the tool details.");
+          alert("Please complete all details for tool or service " + (i + 1) + ", or remove it.");
           return;
         }
       }
